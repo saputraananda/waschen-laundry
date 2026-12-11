@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Phone, Mail, MapPin, MessageCircle, Menu, X, Navigation, ExternalLink } from "lucide-react";
+import { Phone, Mail, MapPin, MessageCircle, X, Navigation, ExternalLink } from "lucide-react";
 
 function InstagramIcon({ className = "w-3.5 h-3.5 text-[#E8BD44]" }: { className?: string }) {
     return (
@@ -52,20 +52,64 @@ const branches = [
         mapsUrl: "https://www.google.com/maps/search/?api=1&query=Waschen+Laundry+Legenda+Wisata",
         tag: "Gunung Putri / Bogor",
     },
+    {
+        name: "Waschen Laundry Transyogi",
+        address: "Jl. Trace Yogie Jl. Alternatif Cibubur No.9A, Harjamukti, Kec. Cimanggis, Kota Depok, Jawa Barat 16454",
+        mapsUrl: "https://maps.app.goo.gl/3ZeShjKMG5z6h4zQ8",
+        tag: "Cimanggis / Depok",
+    },
 ];
 
 export function NavBar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [findUsOpen, setFindUsOpen] = useState(false);
 
+    // Close the mobile menu with Escape, and when the viewport grows to desktop.
+    useEffect(() => {
+        if (!mobileMenuOpen) return;
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileMenuOpen(false);
+        const mq = window.matchMedia("(min-width: 1280px)");
+        const onMq = () => mq.matches && setMobileMenuOpen(false);
+        window.addEventListener("keydown", onKey);
+        mq.addEventListener("change", onMq);
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            mq.removeEventListener("change", onMq);
+            document.body.style.overflow = prev;
+        };
+    }, [mobileMenuOpen]);
+
+    // Lock page scroll while the Find Us panel is open so only the panel scrolls.
+    useEffect(() => {
+        if (!findUsOpen) return;
+        const { body, documentElement: html } = document;
+        const scrollbarWidth = window.innerWidth - html.clientWidth;
+        const prev = { overflow: body.style.overflow, paddingRight: body.style.paddingRight, htmlOverflow: html.style.overflow };
+        html.style.overflow = "hidden";
+        body.style.overflow = "hidden";
+        if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFindUsOpen(false);
+        window.addEventListener("keydown", onKey);
+
+        return () => {
+            html.style.overflow = prev.htmlOverflow;
+            body.style.overflow = prev.overflow;
+            body.style.paddingRight = prev.paddingRight;
+            window.removeEventListener("keydown", onKey);
+        };
+    }, [findUsOpen]);
+
     return (
         <>
             <header className="fixed top-0 left-0 right-0 z-50 w-full shadow-md">
                 <div
-                    className="hidden md:flex items-center justify-between px-8 lg:px-16 py-2 text-xs text-white/90 font-medium"
+                    className="hidden md:flex items-center justify-between gap-4 whitespace-nowrap px-6 lg:px-16 py-2 text-xs text-white/90 font-medium"
                     style={{ background: "linear-gradient(90deg, #491334 0%, #631F48 50%, #852C51 100%)" }}
                 >
-                    <div className="flex items-center gap-6">
+                    <div className="flex shrink-0 items-center gap-4 lg:gap-6">
                         <a
                             href="tel:085122333371"
                             className="flex items-center gap-2 hover:text-[#E8BD44] transition-colors"
@@ -76,20 +120,21 @@ export function NavBar() {
                         <span className="text-white/30">|</span>
                         <a
                             href="mailto:waschen.aloraindonesia@gmail.com"
+                            aria-label="Email waschen.aloraindonesia@gmail.com"
                             className="flex items-center gap-2 hover:text-[#E8BD44] transition-colors"
                         >
                             <Mail className="w-3.5 h-3.5 text-[#E8BD44]" />
-                            <span>waschen.aloraindonesia@gmail.com</span>
+                            <span className="hidden lg:inline">waschen.aloraindonesia@gmail.com</span>
                         </a>
                     </div>
 
-                    <div className="flex items-center gap-6">
+                    <div className="flex shrink-0 items-center gap-4 lg:gap-6">
                         <button
                             onClick={() => setFindUsOpen(true)}
                             className="flex items-center gap-1.5 text-white/90 hover:text-[#E8BD44] transition-colors cursor-pointer"
                         >
                             <MapPin className="w-3.5 h-3.5 text-[#E8BD44]" />
-                            <span>5+ Cabang Jabodetabek</span>
+                            <span>6 Cabang Jabodetabek</span>
                         </button>
                         <span className="text-white/30">|</span>
                         <a
@@ -104,10 +149,10 @@ export function NavBar() {
                     </div>
                 </div>
 
-                <nav className="bg-white/95 backdrop-blur-md border-b border-slate-100 py-3.5 px-6 md:px-12 lg:px-16 flex items-center justify-between transition-all duration-300">
+                <nav className="bg-white border-b border-slate-100 py-3.5 px-6 md:px-12 lg:px-16 flex items-center justify-between transition-all duration-300">
                     <a href="#hero" className="flex items-center gap-2 group">
                         <Image
-                            src="/logo/logo-waschen.svg"
+                            src="/logo/logo-waschen.webp"
                             width={140}
                             height={36}
                             alt="Waschen Laundry - Jasa Laundry Premium, Antar Jemput & B2B Jabodetabek"
@@ -116,24 +161,24 @@ export function NavBar() {
                         />
                     </a>
 
-                    <div className="hidden lg:flex items-center gap-8">
+                    <div className="hidden xl:flex items-center gap-6 2xl:gap-8">
                         {navLinks.map((link) => (
                             <a
                                 key={link.name}
                                 href={link.href}
-                                className="relative text-sm font-semibold text-slate-700 hover:text-[#631F48] transition-colors duration-200 py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#631F48] hover:after:w-full after:transition-all after:duration-300"
+                                className="relative whitespace-nowrap text-sm font-semibold text-slate-700 hover:text-[#631F48] transition-colors duration-200 py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#631F48] hover:after:w-full after:transition-all after:duration-300"
                             >
                                 {link.name}
                             </a>
                         ))}
                     </div>
 
-                    <div className="hidden lg:flex items-center gap-3">
+                    <div className="hidden xl:flex items-center gap-3">
                         <a
                             href="https://wa.me/6285122333371"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#631F48] to-[#852C51] hover:from-[#491334] hover:to-[#631F48] text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-md shadow-[#631F48]/20 hover:shadow-lg hover:shadow-[#631F48]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                            className="inline-flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#631F48] to-[#852C51] hover:from-[#491334] hover:to-[#631F48] text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-md shadow-[#631F48]/20 hover:shadow-lg hover:shadow-[#631F48]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
                         >
                             <MessageCircle className="w-4 h-4 fill-white text-[#631F48]" />
                             <span>Hubungi Kami</span>
@@ -141,23 +186,48 @@ export function NavBar() {
                     </div>
 
                     <button
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="lg:hidden p-2 text-slate-700 hover:text-[#631F48] focus:outline-none"
-                        aria-label="Toggle menu"
+                        onClick={() => setMobileMenuOpen((v) => !v)}
+                        className="xl:hidden relative h-10 w-10 rounded-full text-slate-700 hover:text-[#631F48] hover:bg-slate-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#631F48]/40"
+                        aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+                        aria-expanded={mobileMenuOpen}
                     >
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        <span
+                            className={`absolute left-1/2 top-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-current transition-all duration-300 ${
+                                mobileMenuOpen ? "rotate-45" : "-translate-y-[7px]"
+                            }`}
+                        />
+                        <span
+                            className={`absolute left-1/2 top-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-current transition-all duration-200 ${
+                                mobileMenuOpen ? "opacity-0 scale-x-0" : "opacity-100"
+                            }`}
+                        />
+                        <span
+                            className={`absolute left-1/2 top-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-current transition-all duration-300 ${
+                                mobileMenuOpen ? "-rotate-45" : "translate-y-[7px]"
+                            }`}
+                        />
                     </button>
                 </nav>
 
-                {mobileMenuOpen && (
-                    <div className="lg:hidden bg-white border-b border-slate-200 shadow-xl px-6 py-6 flex flex-col gap-4 animate-in slide-in-from-top duration-300">
+                {/* Mobile menu: always mounted so it can animate both open and closed. */}
+                <div
+                    className={`xl:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                        mobileMenuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                    }`}
+                    aria-hidden={!mobileMenuOpen}
+                >
+                    <div className="overflow-hidden">
+                        <div className="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-white border-b border-slate-200 shadow-xl px-6 py-5 flex flex-col gap-4">
                         <div className="flex flex-col gap-3">
-                            {navLinks.map((link) => (
+                            {navLinks.map((link, i) => (
                                 <a
                                     key={link.name}
                                     href={link.href}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="text-base font-semibold text-slate-700 hover:text-[#631F48] py-2 border-b border-slate-100 transition-colors"
+                                    className={`text-base font-semibold text-slate-700 hover:text-[#631F48] py-2 border-b border-slate-100 transition-all duration-300 ${
+                                        mobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-3"
+                                    }`}
+                                    style={{ transitionDelay: mobileMenuOpen ? `${80 + i * 35}ms` : "0ms" }}
                                 >
                                     {link.name}
                                 </a>
@@ -200,21 +270,30 @@ export function NavBar() {
                             <MessageCircle className="w-4 h-4 fill-white text-[#631F48]" />
                             <span>Hubungi Via WhatsApp</span>
                         </a>
+                        </div>
                     </div>
-                )}
+                </div>
             </header>
+
+            <div
+                onClick={() => setMobileMenuOpen(false)}
+                aria-hidden="true"
+                className={`xl:hidden fixed inset-0 z-40 bg-slate-900/40 transition-opacity duration-300 ${
+                    mobileMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+            />
 
             <button
                 onClick={() => setFindUsOpen(true)}
-                className="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-3 bg-gradient-to-b from-[#491334] via-[#631F48] to-[#852C51] text-white py-4 px-3 rounded-l-2xl shadow-2xl border-l-2 border-y-2 border-[#E8BD44] hover:-translate-x-1.5 active:translate-x-0 transition-all duration-300 group cursor-pointer"
+                className="fixed right-0 bottom-24 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 z-40 flex flex-col items-center gap-2 lg:gap-3 bg-gradient-to-b from-[#491334] via-[#631F48] to-[#852C51] text-white py-3 px-2 lg:py-4 lg:px-3 rounded-l-xl lg:rounded-l-2xl shadow-2xl border-l-2 border-y-2 border-[#E8BD44] hover:-translate-x-1.5 active:translate-x-0 transition-all duration-300 group cursor-pointer"
                 aria-label="Cari Waschen Terdekat (Find Us)"
             >
                 <div className="relative flex items-center justify-center">
                     <span className="animate-ping absolute inline-flex h-3.5 w-3.5 rounded-full bg-[#E8BD44] opacity-75"></span>
-                    <MapPin className="w-5 h-5 text-[#E8BD44] relative z-10 transition-transform duration-300 group-hover:scale-125" />
+                    <MapPin className="w-4 h-4 lg:w-5 lg:h-5 text-[#E8BD44] relative z-10 transition-transform duration-300 group-hover:scale-125" />
                 </div>
                 <span
-                    className="font-extrabold text-xs tracking-widest text-white uppercase select-none"
+                    className="font-extrabold text-[10px] lg:text-xs tracking-widest text-white uppercase select-none"
                     style={{ writingMode: "vertical-lr", transform: "rotate(180deg)" }}
                 >
                     FIND US
@@ -225,7 +304,7 @@ export function NavBar() {
                 <div className="fixed inset-0 z-[100] flex justify-end">
                     <div
                         onClick={() => setFindUsOpen(false)}
-                        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+                        className="fixed inset-0 bg-slate-900/60 animate-in fade-in duration-200"
                     />
 
                     <div className="relative w-full sm:w-[460px] bg-white h-full shadow-2xl z-[101] flex flex-col animate-in slide-in-from-right duration-300">
@@ -255,21 +334,16 @@ export function NavBar() {
                             </p>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50">
-                            {branches.map((b, idx) => (
+                        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-4 bg-slate-50">
+                            {branches.map((b) => (
                                 <div
                                     key={b.name}
                                     className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
                                 >
                                     <div>
-                                        <div className="flex items-start justify-between gap-2">
-                                            <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#631F48] bg-[#631F48]/10 px-2.5 py-0.5 rounded-full">
-                                                {b.tag}
-                                            </span>
-                                            <span className="text-xs font-semibold text-slate-400">
-                                                #{idx + 1}
-                                            </span>
-                                        </div>
+                                        <span className="inline-block text-[10px] uppercase tracking-wider font-extrabold text-[#631F48] bg-[#631F48]/10 px-2.5 py-0.5 rounded-full">
+                                            {b.tag}
+                                        </span>
 
                                         <h3 className="font-bold text-slate-900 text-base mt-2 leading-snug">
                                             {b.name}
@@ -303,7 +377,7 @@ export function NavBar() {
                                 rel="noopener noreferrer"
                                 className="font-bold text-[#631F48] underline hover:text-[#852C51]"
                             >
-                                Hubungi CS Kami
+                                Hubungi Kami
                             </a>
                         </div>
                     </div>

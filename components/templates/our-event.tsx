@@ -24,6 +24,10 @@ const locations = [
         name: "Waschen Canadian",
         address: "Ruko Canadian CBC 022, Jalan Limus Nunggal, Kota Wisata, Cileungsi, Bogor",
     },
+    {
+        name: "Waschen Transyogi",
+        address: "Jl. Trace Yogie Jl. Alternatif Cibubur No.9A, Harjamukti, Kec. Cimanggis, Kota Depok, Jawa Barat 16454",
+    },
 ];
 
 function MapPinIcon() {
@@ -69,7 +73,7 @@ export function OurEvent() {
     }, []);
 
     return (
-        <section ref={sectionRef} className="w-full pt-40 px-4 overflow-hidden">
+        <section ref={sectionRef} className="w-full pt-10 md:pt-16 px-5 sm:px-4 overflow-hidden">
             <div
                 className={`max-w-5xl mx-auto transition-all duration-700 ease-out transform ${
                     isVisible
@@ -89,25 +93,24 @@ export function OurEvent() {
                     >
                         Our Event B2B
                     </h2>
-                    <p className="text-gray-500 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-                        A glimpse of our collaborations, showcasing<br />
+                    <p className="text-gray-500 text-sm sm:text-lg max-w-xl mx-auto leading-relaxed">
+                        A glimpse of our collaborations, showcasing<br className="hidden sm:block" />
                         moments shared with our trusted business partners.
                     </p>
                 </div>
 
-                <div className="w-full mb-12">
+                <div className="w-full mb-8">
                     <Image
-                        src="/our-event/our-event.svg"
+                        src="/our-event/our-event.webp"
                         alt="Mitra Kerjasama Waschen Laundry B2B Hotel dan Rumah Sakit Jabodetabek"
                         width={990}
                         height={132}
                         className="w-full h-auto object-contain"
-                        priority
                     />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-16 gap-y-8">
-                    <div className="flex flex-col gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-16 gap-y-5 sm:gap-y-8">
+                    <div className="flex flex-col gap-5 sm:gap-8">
                         {locations.slice(0, 3).map((loc) => (
                             <div key={loc.name} className="flex items-start gap-3">
                                 <MapPinIcon />
@@ -123,7 +126,7 @@ export function OurEvent() {
                         ))}
                     </div>
 
-                    <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-5 sm:gap-8">
                         {locations.slice(3).map((loc) => (
                             <div key={loc.name} className="flex items-start gap-3">
                                 <MapPinIcon />

@@ -32,9 +32,9 @@ export function AboutUs() {
     return (
         <section
             ref={sectionRef}
-            className="w-full bg-[#FAFAFA] pt-16 md:pt-36 pb-16 md:pb-24 px-4 sm:px-8 lg:px-16 overflow-hidden"
+            className="w-full bg-[#FAFAFA] pt-20 md:pt-28 pb-8 md:pb-14 px-5 sm:px-8 lg:px-16 overflow-hidden"
         >
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                 <div
                     className={`lg:col-span-7 flex flex-col justify-start transition-all duration-500 ease-out transform ${
                         isVisible
@@ -74,7 +74,7 @@ export function AboutUs() {
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 mt-14 pt-2 gap-8 sm:gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 mt-8 sm:mt-14 pt-2 gap-6 sm:gap-6">
                             <div className="flex flex-col justify-start">
                                 <div className="flex items-center gap-4 mb-3 relative z-10">
                                     <div className="relative w-13 h-15 shrink-0 flex items-center justify-center">
@@ -146,21 +146,19 @@ export function AboutUs() {
                 >
                     <div className="relative w-full max-w-[480px] lg:max-w-[540px] group cursor-pointer transition-transform duration-500 ease-out transform group-hover:scale-[1.04]">
                         <Image
-                            src="/about-us/side-about-us.svg"
+                            src="/about-us/side-about-us.webp"
                             alt="Waschen Laundry - Alora Group Layanan Laundry Premium & B2B Hotel Rumah Sakit"
                             width={540}
                             height={540}
                             className="w-full h-auto object-contain"
-                            priority
                         />
 
                         <Image
-                            src="/about-us/side-about-us-1.svg"
+                            src="/about-us/side-about-us-1.webp"
                             alt="Waschen Laundry Premium & B2B Service Jabodetabek"
                             width={540}
                             height={540}
                             className="absolute inset-0 w-full h-auto object-contain transition-opacity duration-500 ease-out opacity-0 group-hover:opacity-100"
-                            priority
                         />
                     </div>
                 </div>

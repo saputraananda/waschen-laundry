@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Calendar, Users, Building2, Sparkles } from "lucide-react";
+import { Calendar, Users, Building2 } from "lucide-react";
 
 function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
     const [count, setCount] = useState(0);
@@ -36,101 +36,171 @@ function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string
     );
 }
 
+const VERT_SRC = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main() {
+    vUv = vec2((aPos.x + 1.0) * 0.5, 1.0 - (aPos.y + 1.0) * 0.5);
+    gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+// Same keying rules as the old per-pixel JS loop, but run on the GPU.
+const FRAG_SRC = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+void main() {
+    vec4 c = texture2D(uTex, vUv);
+    float r = c.r * 255.0;
+    float g = c.g * 255.0;
+    float b = c.b * 255.0;
+    float a = 1.0;
+    if (g > 60.0 && g > r * 1.2 && g > b * 1.2) {
+        a = 0.0;
+    } else if (g > 40.0 && g > r * 1.05 && g > b * 1.05) {
+        float greenDiff = g - max(r, b);
+        a = clamp((255.0 - greenDiff * 5.0) / 255.0, 0.0, 1.0);
+    }
+    gl_FragColor = vec4(c.rgb * a, a);
+}`;
+
+function createChromaRenderer(canvas: HTMLCanvasElement) {
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) return null;
+
+    const compile = (type: number, src: string) => {
+        const s = gl.createShader(type)!;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) return null;
+
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.clearColor(0, 0, 0, 0);
+
+    return (video: HTMLVideoElement) => {
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+}
+
+type VideoWithRVFC = HTMLVideoElement & {
+    requestVideoFrameCallback?: (cb: () => void) => number;
+    cancelVideoFrameCallback?: (id: number) => void;
+};
+
 function ChromaKeyMascot({ src }: { src: string }) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const [useCanvas, setUseCanvas] = useState(true);
 
     useEffect(() => {
-        const video = videoRef.current;
+        const video = videoRef.current as VideoWithRVFC | null;
         const canvas = canvasRef.current;
-        if (!video || !canvas) return;
+        const container = containerRef.current;
+        if (!video || !canvas || !container) return;
 
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) {
+        const draw = createChromaRenderer(canvas);
+        if (!draw) {
             setUseCanvas(false);
             return;
         }
 
-        let animFrameId: number;
+        let rafId = 0;
+        let rvfcId = 0;
+        let running = false;
+        let inView = true;
 
-        const processFrame = () => {
-            if (video.readyState >= 2 && video.videoWidth && video.videoHeight) {
-                if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                }
-
-                try {
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                    const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const data = frame.data;
-                    const len = data.length;
-
-                    for (let i = 0; i < len; i += 4) {
-                        const r = data[i];
-                        const g = data[i + 1];
-                        const b = data[i + 2];
-
-                        const isGreenScreen = g > 60 && g > r * 1.2 && g > b * 1.2;
-                        const isSoftGreen = g > 40 && g > r * 1.05 && g > b * 1.05;
-
-                        if (isGreenScreen) {
-                            data[i + 3] = 0;
-                        } else if (isSoftGreen) {
-                            const greenDiff = g - Math.max(r, b);
-                            const alpha = Math.max(0, 255 - greenDiff * 5);
-                            data[i + 3] = Math.min(data[i + 3], alpha);
-                        }
-                    }
-                    ctx.putImageData(frame, 0, 0);
-                } catch (e) {
-                    console.error("Canvas chroma key error, falling back to screen blend mode:", e);
-                    setUseCanvas(false);
-                    return;
-                }
-            }
-            animFrameId = requestAnimationFrame(processFrame);
+        const tick = () => {
+            if (!running) return;
+            if (video.readyState >= 2 && video.videoWidth) draw(video);
+            // Only redraw when the video actually has a new frame (24fps) instead of every display frame.
+            if (video.requestVideoFrameCallback) rvfcId = video.requestVideoFrameCallback(tick);
+            else rafId = requestAnimationFrame(tick);
         };
 
-        const handleCanPlay = () => {
+        const start = () => {
+            if (running || !inView || document.hidden) return;
+            running = true;
             video.play().catch(() => {});
-            processFrame();
+            tick();
+        };
+        const stop = () => {
+            running = false;
+            cancelAnimationFrame(rafId);
+            if (rvfcId && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(rvfcId);
+            video.pause();
         };
 
-        video.addEventListener("play", processFrame);
-        video.addEventListener("canplay", handleCanPlay);
-        video.addEventListener("loadeddata", handleCanPlay);
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            if (inView) start();
+            else stop();
+        });
+        observer.observe(container);
 
-        video.play().catch(() => {});
-        processFrame();
+        const onVisibility = () => (document.hidden ? stop() : start());
+        document.addEventListener("visibilitychange", onVisibility);
+        video.addEventListener("loadeddata", start);
+
+        start();
 
         return () => {
-            cancelAnimationFrame(animFrameId);
-            video.removeEventListener("play", processFrame);
-            video.removeEventListener("canplay", handleCanPlay);
-            video.removeEventListener("loadeddata", handleCanPlay);
+            stop();
+            observer.disconnect();
+            document.removeEventListener("visibilitychange", onVisibility);
+            video.removeEventListener("loadeddata", start);
         };
     }, []);
 
     return (
-        <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
-            <video
-                ref={videoRef}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="absolute opacity-0 w-px h-px pointer-events-none -z-50"
-            >
-                <source src={src} type="video/mp4" />
-            </video>
-
+        <div ref={containerRef} className="relative w-full h-full flex items-center justify-center pointer-events-none">
             {useCanvas ? (
-                <canvas
-                    ref={canvasRef}
-                    className="w-full h-full object-contain pointer-events-none"
-                />
+                <>
+                    <video
+                        ref={videoRef}
+                        loop
+                        muted
+                        playsInline
+                        preload="auto"
+                        className="absolute opacity-0 w-px h-px pointer-events-none -z-50"
+                    >
+                        <source src={src} type="video/mp4" />
+                    </video>
+                    <canvas
+                        ref={canvasRef}
+                        className="w-full h-full object-contain pointer-events-none"
+                    />
+                </>
             ) : (
                 <video
                     autoPlay
@@ -193,24 +263,15 @@ export function HeroSection() {
     return (
         <div className="relative w-full h-[92vh] min-h-[640px] max-h-[890px] select-none z-20 overflow-visible">
             <div className="w-full h-full absolute inset-0 overflow-hidden z-0">
-                <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    poster="/hero-section/hero.svg"
+                <Image
+                    src="/hero-section/hero.webp"
+                    width={1920}
+                    height={1082}
+                    sizes="100vw"
+                    alt="Waschen Laundry Premium - Jasa Laundry Antar Jemput & B2B Hotel Rumah Sakit Jabodetabek"
                     className="w-full h-full object-cover pt-20"
-                >
-                    <source src="/hero-section/video.mp4" type="video/mp4" />
-                    <Image
-                        src="/hero-section/hero.svg"
-                        width={1280}
-                        height={775}
-                        alt="Waschen Laundry Premium - Jasa Laundry Antar Jemput & B2B Hotel Rumah Sakit Jabodetabek"
-                        className="w-full h-full object-cover pt-20"
-                        priority
-                    />
-                </video>
+                    priority
+                />
             </div>
 
             <div className="absolute right-[1%] sm:right-[4%] md:right-[6%] -bottom-14 sm:-bottom-28 md:-bottom-36 z-10 pointer-events-none w-[360px] sm:w-[440px] md:w-[560px] lg:w-[660px] h-[450px] sm:h-[540px] md:h-[680px] lg:h-[780px] flex items-end justify-center">
@@ -295,10 +356,11 @@ export function HeroSection() {
                 <p className="mt-3 sm:mt-4 text-xs sm:text-sm md:text-base text-slate-800 font-medium leading-relaxed max-w-[320px] sm:max-w-[460px] md:max-w-[540px] lg:max-w-[580px] drop-shadow-sm">
                     Waschen Laundry adalah layanan laundry premium yang melayani kebutuhan B2B dan B2C dengan perawatan pakaian dan tekstil yang profesional, berkualitas, dan terpercaya
                 </p>
-                <div className="mt-4 sm:mt-5 px-6 py-2 bg-gradient-to-r from-[#441131] via-[#7D2E5C] to-[#441131] text-white rounded-full text-base md:text-xl shadow-lg border border-[#8C3A69]/30 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-[#E8BD44] animate-spin" style={{ animationDuration: '6s' }} />
-                    <span>“Expert Laundry Solution”</span>
-                </div>
+                <p className="mt-5 sm:mt-6">
+                    <span className="font-serif italic font-semibold text-2xl sm:text-3xl md:text-[34px] leading-none text-[#631F48]">
+                        Total Care for <span className="text-[#B8892A]">Happy Life</span>
+                    </span>
+                </p>
             </div>
 
             <div className="absolute bottom-0 translate-y-1/2 right-6 md:right-16 lg:right-24 z-40 bg-white border-2 border-[#5B1C41] rounded-[24px] px-8 sm:px-12 md:px-16 py-5 sm:py-6 shadow-2xl pointer-events-auto">

@@ -1,106 +1,87 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 const hospitals = [
-    { src: "/hospital-customers/rs-permata-cibubur.svg", name: "RS PERMATA CIBUBUR", cx: "50%", cy: "13%" },
-    { src: "/hospital-customers/rsia-grand-family-pik.svg", name: "RSIA GRAND FAMILY PIK", cx: "9%", cy: "17%" },
-    { src: "/hospital-customers/rs-eka-hospital-mt-haryono.svg", name: "RS EKA HOSPITAL MT HARYONO", cx: "9%", cy: "50%" },
-    { src: "/hospital-customers/rs-eka-hospital-bekasi.svg", name: "RS EKA HOSPITAL BEKASI", cx: "9%", cy: "83%" },
-    { src: "/hospital-customers/rs-atma-jaya.svg", name: "RS ATMA JAYA", cx: "24%", cy: "32%" },
-    { src: "/hospital-customers/rs-eka-hospital-cibubur.svg", name: "RS EKA HOSPITAL CIBUBUR", cx: "24%", cy: "68%" },
-    { src: "/hospital-customers/rs-eka-hospital-depok.svg", name: "RS EKA HOSPITAL DEPOK", cx: "50%", cy: "87%" },
-    { src: "/hospital-customers/columbia-hospital-bsd.svg", name: "COLUMBIA HOSPITAL BSD", cx: "76%", cy: "32%" },
-    { src: "/hospital-customers/rs-bunda-margonda.svg", name: "RSU BUNDA MARGONDA", cx: "76%", cy: "68%" },
-    { src: "/hospital-customers/rsu-bunda-jakarta.svg", name: "RSU BUNDA JAKARTA", cx: "91%", cy: "17%" },
-    { src: "/hospital-customers/rs-eka-hospital-bsd.svg", name: "RS EKA HOSPITAL BSD", cx: "91%", cy: "50%" },
-    { src: "/hospital-customers/rsia-family-pluit.svg", name: "RSIA FAMILY PLUIT", cx: "91%", cy: "83%" },
+    { logo: "permata-cibubur", name: "RS Permata Cibubur" },
+    { logo: "columbia-asia", name: "Columbia Asia Hospital BSD" },
+    { logo: "atma-jaya", name: "RS Atma Jaya" },
+    { logo: "eka-hospital", name: "Eka Hospital BSD" },
+    { logo: "eka-hospital", name: "Eka Hospital Cibubur" },
+    { logo: "eka-hospital", name: "Eka Hospital Depok" },
+    { logo: "eka-hospital", name: "Eka Hospital Bekasi" },
+    { logo: "eka-hospital", name: "Eka Hospital MT Haryono" },
+    { logo: "bunda", name: "RSU Bunda Margonda" },
+    { logo: "bunda", name: "RSU Bunda Jakarta" },
+    { logo: "grand-family", name: "RSIA Grand Family PIK" },
+    { logo: "family", name: "RSIA Family Pluit" },
 ];
 
 export function HospitalCustomer() {
-    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement | null>(null);
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setVisible(true);
+                    observer.disconnect();
+                }
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    const reveal = `transition-all duration-700 ease-out ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+    }`;
 
     return (
-        <section className="w-full mt-20 h-screen relative overflow-hidden">
-            {hospitals.map((h, i) => (
-                <div
-                    key={h.name}
-                    className="absolute"
-                    style={{
-                        left: open ? h.cx : "50%",
-                        top: open ? h.cy : "50%",
-                        transform: open
-                            ? "translate(-50%, -50%)"
-                            : "translate(-50%, -50%) scale(0.1)",
-                        opacity: open ? 1 : 0,
-                        transition: "left 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.4s ease",
-                        transitionDelay: open
-                            ? `${i * 35}ms`
-                            : `${(hospitals.length - 1 - i) * 20}ms`,
-                        pointerEvents: open ? "auto" : "none",
-                        zIndex: 10,
-                    }}
-                >
-                    <div className="bg-white rounded-xl shadow-lg overflow-hidden w-36 sm:w-40 border border-gray-100 hover:scale-105 transition-transform duration-200">
-                        <div className="relative w-full h-24 sm:h-28">
-                            <Image
-                                src={h.src}
-                                alt={`Waschen Laundry B2B Rumah Sakit Hospital Partner - ${h.name}`}
-                                fill
-                                className="object-cover"
-                            />
-                        </div>
-                        <p className="text-[9px] sm:text-[10px] font-semibold text-gray-700 text-center py-1.5 px-1 leading-tight tracking-wide">
-                            {h.name}
-                        </p>
-                    </div>
-                </div>
-            ))}
-
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
-                <button
-                    onClick={() => setOpen((v) => !v)}
-                    aria-label="Tampilkan Klien Rumah Sakit B2B Waschen Laundry"
-                    className={`
-                        relative flex flex-col items-center justify-center gap-2
-                        py-8 px-8
-                        bg-white rounded-2xl border
-                        shadow-xl cursor-pointer select-none
-                        transition-all duration-300
-                        ${open
-                            ? "border-[#C2982B]/60 scale-95"
-                            : "border-[#C2982B]/40 hover:scale-105 hover:shadow-2xl"
-                        }
-                    `}
-                >
-                    {!open && (
-                        <span className="absolute inset-0 rounded-2xl border-2 border-[#C2982B]/50 animate-ping" />
-                    )}
-
-                    <h2 className="flex flex-col items-center leading-tight">
-                        <span className="text-4xl font-extrabold text-[#631F48]">
-                            Hospital
-                        </span>
-                        <span className="text-4xl font-extrabold text-[#C2982B]">
-                            Customers
-                        </span>
+        <div ref={ref} className="w-full pt-10 pb-6 sm:pt-16 sm:pb-10">
+            <div className="max-w-6xl mx-auto px-6 sm:px-10">
+                <div className={`${reveal} max-w-2xl mx-auto text-center`}>
+                    <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#C2982B]">
+                        Hospital Customers
+                    </p>
+                    <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#631F48]">
+                        Trusted by hospitals across Jabodetabek
                     </h2>
+                    <p className="mt-4 text-sm sm:text-base text-slate-600">
+                        <span className="font-extrabold text-[#C2982B]">15+</span> B2B clients we proudly serve
+                    </p>
+                </div>
 
-                    <div className="flex items-center gap-2 mt-2">
-                        <Image
-                            src="/hospital-customers/plus.svg"
-                            alt="plus"
-                            width={42}
-                            height={42}
-                        />
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-[#C2982B]">15+</span>
-                            <span className="text-2xl font-normal text-gray-800">B2B Client</span>
-                        </div>
-                    </div>
-                </button>
+                <ul className="mt-8 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                    {hospitals.map((h, i) => (
+                        <li
+                            key={h.name}
+                            className={reveal}
+                            style={{ transitionDelay: visible ? `${100 + i * 40}ms` : "0ms" }}
+                        >
+                            <div className="flex h-36 sm:h-40 flex-col items-center justify-center gap-4 rounded-xl bg-white px-4 ring-1 ring-slate-200 transition duration-300 hover:ring-[#631F48]/30 hover:shadow-[0_10px_24px_-14px_rgba(30,20,40,0.35)]">
+                                <div className="relative h-11 sm:h-14 w-full max-w-[180px]">
+                                    <Image
+                                        src={`/hospital-customers/logo/${h.logo}.webp`}
+                                        alt={`Waschen Laundry B2B Rumah Sakit Partner - ${h.name}`}
+                                        fill
+                                        sizes="180px"
+                                        className="object-contain"
+                                    />
+                                </div>
+                                <p className="text-center text-[11px] sm:text-xs font-medium tracking-wide text-slate-600">
+                                    {h.name}
+                                </p>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
-        </section>
+        </div>
     );
 }

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Phone, Mail, MapPin, Clock, ChevronRight, Globe } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Globe } from "lucide-react";
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -19,16 +19,6 @@ function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
     );
 }
 
-const quickLinks = [
-    { name: "Beranda", href: "#hero" },
-    { name: "Tentang Kami", href: "#about-us" },
-    { name: "Layanan Kami", href: "#our-services" },
-    { name: "Keunggulan", href: "#why-choose-us" },
-    { name: "Event & Promo", href: "#our-events" },
-    { name: "Mitra B2B", href: "#customer" },
-    { name: "Hubungi Kami", href: "#contact-us" },
-];
-
 const servicesList = [
     "Laundry B2B Korporat & Perhotelan",
     "Laundry Rumah Sakit & Higienis",
@@ -36,14 +26,6 @@ const servicesList = [
     "Perawatan Linen & Tekstil Khusus",
     "Perawatan Tas & Sepatu Luxury",
     "Layanan Antar Jemput Gratis",
-];
-
-const branches = [
-    "Waschen Legenda Wisata",
-    "Waschen Sentral Eropa",
-    "Waschen Raffles Hills",
-    "Waschen Citra Gran",
-    "Waschen Canadian",
 ];
 
 export function Footer() {
@@ -54,9 +36,9 @@ export function Footer() {
                 <div className="absolute -left-20 -top-20 w-96 h-96 bg-[#E8BD44]/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 relative z-10">
-                    <div className="lg:col-span-4 flex flex-col items-start gap-5">
+                    <div className="lg:col-span-5 flex flex-col items-start gap-5 lg:pr-8">
                         <Image
-                            src="/logo/logo-white-waschen.svg"
+                            src="/logo/logo-white-waschen.webp"
                             alt="Waschen Laundry - Alora Group Layanan Laundry Premium & B2B"
                             width={160}
                             height={70}
@@ -97,26 +79,7 @@ export function Footer() {
                         </div>
                     </div>
 
-                    <div className="lg:col-span-2 flex flex-col gap-4">
-                        <h3 className="text-[#E8BD44] font-bold text-base tracking-wider uppercase">
-                            Navigasi
-                        </h3>
-                        <ul className="space-y-2.5">
-                            {quickLinks.map((link) => (
-                                <li key={link.name}>
-                                    <a
-                                        href={link.href}
-                                        className="text-slate-200/85 hover:text-[#E8BD44] text-sm font-medium transition-all duration-200 flex items-center gap-1.5 group"
-                                    >
-                                        <ChevronRight className="w-3.5 h-3.5 text-[#C2982B] transition-transform group-hover:translate-x-1" />
-                                        <span>{link.name}</span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div className="lg:col-span-3 flex flex-col gap-4">
+                    <div className="lg:col-span-4 flex flex-col gap-4">
                         <h3 className="text-[#E8BD44] font-bold text-base tracking-wider uppercase">
                             Layanan Unggulan
                         </h3>
@@ -160,21 +123,6 @@ export function Footer() {
                     </div>
                 </div>
 
-                <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-white/15">
-                    <p className="text-xs font-bold tracking-widest text-[#E8BD44] uppercase mb-4 text-center sm:text-left">
-                        Cabang Waschen Laundry:
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                        {branches.map((branch) => (
-                            <span
-                                key={branch}
-                                className="px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-medium text-slate-200 border border-white/10 hover:border-[#E8BD44] hover:text-white transition-all cursor-default"
-                            >
-                                {branch}
-                            </span>
-                        ))}
-                    </div>
-                </div>
             </div>
 
             <div className="w-full py-5 px-6 bg-[#2B091E] border-t border-white/5 text-center text-slate-400 text-xs sm:text-sm">

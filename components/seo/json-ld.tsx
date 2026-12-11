@@ -96,6 +96,11 @@ export function JsonLd() {
         name: "Waschen Canadian Kota Wisata",
         address: "Ruko Canadian CBC 022, Jalan Limus Nunggal, Kota Wisata, Cileungsi, Bogor",
       },
+      {
+        "@type": "DryCleaningOrLaundry",
+        name: "Waschen Transyogi",
+        address: "Jl. Trace Yogie Jl. Alternatif Cibubur No.9A, Harjamukti, Kec. Cimanggis, Kota Depok, Jawa Barat 16454",
+      },
     ],
   };
 

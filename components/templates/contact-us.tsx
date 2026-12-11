@@ -65,44 +65,43 @@ export function ContactUs() {
 
     return (
         <section ref={sectionRef} className="w-full overflow-hidden">
-            <div className="flex flex-col-reverse sm:flex-row w-full items-center" style={{ minHeight: 340 }}>
+            <div className="flex flex-col-reverse xl:flex-row w-full items-center xl:items-stretch">
                 <div
-                    className={`w-full sm:w-1/2 pt-4 sm:pt-20 transition-all duration-500 ease-out transform ${
+                    className={`w-full sm:w-[85%] md:w-[75%] xl:w-1/2 self-start xl:self-end pt-4 xl:pt-0 leading-none transition-all duration-500 ease-out transform ${
                         isVisible
                             ? "opacity-100 translate-x-0"
                             : "opacity-0 -translate-x-16"
                     }`}
                 >
                     <Image
-                        src="/contact-us/hero.svg"
+                        src="/contact-us/hero.webp"
                         alt="Hubungi Waschen Laundry - Jasa Laundry Premium, Antar Jemput & B2B Jabodetabek"
                         width={1920}
                         height={1080}
-                        className="w-full h-auto"
-                        priority
+                        className="block w-full h-auto"
                     />
                 </div>
 
                 <div
-                    className={`w-full sm:w-1/2 flex-1 flex flex-col justify-center items-center px-6 sm:px-14 py-10 sm:py-12 gap-5 transition-all duration-500 ease-out delay-75 transform ${
+                    className={`w-full xl:w-1/2 flex-1 flex flex-col justify-center items-center xl:items-start px-6 sm:px-10 xl:pl-20 xl:pr-12 pt-8 pb-4 xl:py-8 gap-5 transition-all duration-500 ease-out delay-75 transform ${
                         isVisible
                             ? "opacity-100 translate-x-0"
                             : "opacity-0 translate-x-16"
                     }`}
                 >
                     <div>
-                        <h2 className="text-4xl sm:text-5xl font-extrabold mb-5 text-center sm:text-left">
+                        <h2 className="text-4xl sm:text-5xl font-extrabold mb-5 text-center xl:text-left">
                             <span className="text-[#631F48]">Contact </span>
                             <span className="text-[#C2982B]">Us</span>
                         </h2>
 
                         <div className="flex flex-col gap-4">
                             {contacts.map((c) => (
-                                <div key={c.label} className="flex items-center gap-4">
+                                <div key={c.label} className="flex min-w-0 items-center gap-4">
                                     <div className="w-9 h-9 shrink-0 rounded-full bg-[#631F48] flex items-center justify-center">
                                         {c.icon}
                                     </div>
-                                    <span className="text-gray-700 text-sm sm:text-base">{c.label}</span>
+                                    <span className="min-w-0 break-words text-gray-700 text-sm sm:text-base">{c.label}</span>
                                 </div>
                             ))}
                         </div>

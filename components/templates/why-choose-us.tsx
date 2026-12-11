@@ -1,116 +1,97 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { ShieldCheck, PackageCheck, Sparkles } from "lucide-react";
+import { ShieldCheck, Truck, BadgeCheck, type LucideIcon } from "lucide-react";
+
+type Reason = { icon: LucideIcon; title: string; description: string };
+
+const reasons: Reason[] = [
+    {
+        icon: ShieldCheck,
+        title: "Higienis dan Aman",
+        description: "Standar higienis rumah sakit.",
+    },
+    {
+        icon: Truck,
+        title: "Free Pickup & Delivery",
+        description: "Gratis dijemput & diantar ke alamat Anda.",
+    },
+    {
+        icon: BadgeCheck,
+        title: "Jaminan Kehilangan",
+        description: "Setiap cucian tercatat dan dijamin aman.",
+    },
+];
 
 export function WhyChooseUs() {
-    const sectionRef = useRef<HTMLElement | null>(null);
-    const [isVisible, setIsVisible] = useState(false);
+    const sectionRef = useRef<HTMLDivElement | null>(null);
+    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        const element = sectionRef.current;
-        if (!element) return;
-
+        const el = sectionRef.current;
+        if (!el) return;
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.unobserve(entry.target);
+                    setVisible(true);
+                    observer.disconnect();
                 }
             },
-            { threshold: 0.05 }
+            { threshold: 0.15 }
         );
-
-        observer.observe(element);
-
-        return () => {
-            if (element) observer.unobserve(element);
-        };
+        observer.observe(el);
+        return () => observer.disconnect();
     }, []);
 
+    const reveal = `transition-all duration-700 ease-out ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+    }`;
+    const delay = (ms: number) => ({ transitionDelay: visible ? `${ms}ms` : "0ms" });
+
     return (
-        <section ref={sectionRef} className="w-full mt-14 sm:mt-20 overflow-hidden">
-            <div className="mx-auto flex flex-col items-center relative px-4 sm:px-0">
-                <div
-                    className={`relative sm:absolute -top-3 sm:-top-5 z-20 max-w-3xl w-full bg-white rounded-[24px] sm:rounded-[36px] shadow-2xl border-2 border-slate-100 p-5 sm:p-10 -mb-4 sm:-mb-24 transition-all duration-700 ease-out transform ${
-                        isVisible
-                            ? "opacity-100 translate-y-0"
-                            : "opacity-0 translate-y-8"
-                    }`}
-                >
-                    <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-center tracking-tight mb-4 sm:mb-8">
+        <div ref={sectionRef} className="w-full py-10 sm:py-16">
+            <div className="max-w-6xl mx-auto px-6 sm:px-10 grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20 lg:items-center">
+                <div className={reveal}>
+                    <span aria-hidden="true" className="mb-5 block h-1 w-12 rounded-full bg-[#C2982B]" />
+                    <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
                         <span className="text-[#631F48]">Why </span>
                         <span className="text-[#C2982B]">Choose </span>
                         <span className="text-[#631F48]">Us</span>
                     </h2>
+                    <p className="mt-4 max-w-md text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Tiga alasan pelanggan rumah tangga hingga rumah sakit mempercayakan cuciannya kepada kami.
+                    </p>
 
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-6 items-center">
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 text-center sm:text-left px-1 sm:px-4">
-                            <div className="w-9 h-9 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-xl sm:rounded-2xl bg-[#8C3A69]/10 text-[#8C3A69]">
-                                <ShieldCheck className="w-5 h-5 sm:w-7 sm:h-7 stroke-[2]" />
-                            </div>
-                            <span className="text-slate-800 font-bold text-[11px] sm:text-sm md:text-base leading-snug">
-                                Higienis <br className="hidden sm:block" /> dan Aman
-                            </span>
-                        </div>
 
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 text-center sm:text-left border-x border-slate-200 px-1 sm:px-4">
-                            <div className="w-9 h-9 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-xl sm:rounded-2xl bg-[#8C3A69]/10 text-[#8C3A69]">
-                                <PackageCheck className="w-5 h-5 sm:w-7 sm:h-7 stroke-[2]" />
-                            </div>
-                            <span className="text-slate-800 font-bold text-[11px] sm:text-sm md:text-base leading-snug">
-                                Free pickup <br className="hidden sm:block" /> and delivery
-                            </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 text-center sm:text-left px-1 sm:px-4">
-                            <div className="w-9 h-9 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-xl sm:rounded-2xl bg-[#8C3A69]/10 text-[#8C3A69]">
-                                <Sparkles className="w-5 h-5 sm:w-7 sm:h-7 stroke-[2]" />
-                            </div>
-                            <span className="text-slate-800 font-bold text-[11px] sm:text-sm md:text-base leading-snug">
-                                Jaminan <br className="hidden sm:block" /> Kehilangan
-                            </span>
-                        </div>
-                    </div>
                 </div>
 
-                <div className="relative w-full pt-4 sm:pt-16">
-                    <Image
-                        src="/why-choose-us/bg.png"
-                        alt="Keunggulan Waschen Laundry Premium - Jasa Laundry Antar Jemput Free Pickup Delivery Jabodetabek"
-                        width={1421}
-                        height={678}
-                        className="w-full h-auto object-cover rounded-2xl sm:rounded-none"
-                        priority
-                    />
-                </div>
-
-                <a
-                    href="https://wa.me/6285122333371"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`relative sm:absolute -mt-6 sm:mt-0 mb-4 sm:mb-0 mx-auto sm:mx-0 sm:left-12 md:left-36 sm:bottom-12 md:bottom-20 z-20 flex items-center justify-center sm:justify-start gap-3 sm:gap-4 bg-[#631F48] border-3 sm:border-4 border-white rounded-2xl sm:rounded-xl md:rounded-xl px-5 sm:px-6 py-3 sm:py-4 shadow-2xl transition-all duration-500 ease-out delay-100 transform hover:scale-105 hover:bg-[#501739] active:scale-95 group max-w-xs sm:max-w-none ${
-                        isVisible
-                            ? "opacity-100 translate-y-0 sm:translate-x-0"
-                            : "opacity-0 translate-y-8 sm:-translate-x-20"
-                    }`}
-                >
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 shrink-0 bg-[#25D366] rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md transition-transform duration-300 group-hover:scale-110">
-                        <svg className="w-6 h-6 sm:w-8 sm:h-8 fill-white" viewBox="0 0 24 24">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-                        </svg>
-                    </div>
-                    <div className="flex flex-col justify-center">
-                        <span className="text-slate-200 font-medium text-xs sm:text-sm leading-tight">
-                            Pickup Now!
-                        </span>
-                        <span className="text-white font-extrabold text-base sm:text-xl md:text-2xl tracking-wide leading-tight mt-0.5">
-                            0851-2233-3371
-                        </span>
-                    </div>
-                </a>
+                <ul className="border-t border-slate-200">
+                    {reasons.map((r, i) => {
+                        const Icon = r.icon;
+                        return (
+                            <li
+                                key={r.title}
+                                className={`${reveal} border-b border-slate-200 py-2`}
+                                style={delay(120 + i * 120)}
+                            >
+                                <div className="group relative flex items-center gap-5 sm:gap-6 rounded-2xl px-3 sm:px-4 py-4 sm:py-5 transition-colors duration-300 hover:bg-white hover:shadow-[0_12px_28px_-20px_rgba(60,20,45,0.45)]">
+                                <span aria-hidden="true" className="absolute left-0 top-1/2 h-0 w-[3px] -translate-y-1/2 rounded-full bg-[#C2982B] transition-all duration-300 group-hover:h-10" />
+                                <span className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-xl bg-[#631F48]/[0.07] text-[#631F48] transition-colors duration-300 group-hover:bg-[#631F48] group-hover:text-[#E8BD44]">
+                                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.8} />
+                                </span>
+                                <div className="flex-1">
+                                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">{r.title}</h3>
+                                    <p className="mt-1 text-sm sm:text-base text-slate-600">{r.description}</p>
+                                </div>
+                                <span className="hidden sm:block text-sm font-semibold tabular-nums text-[#C2982B]">
+                                    {String(i + 1).padStart(2, "0")}
+                                </span>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
             </div>
-        </section>
+        </div>
     );
 }

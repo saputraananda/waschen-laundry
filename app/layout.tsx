@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Geist_Mono } from "next/font/google";
+import { Poppins, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -8,6 +8,14 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sans",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: "600",
+  style: "italic",
+  variable: "--font-cormorant",
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -139,6 +147,7 @@ export const metadata: Metadata = {
     "Waschen Laundry Raffles Hills",
     "Waschen Laundry Citra Gran",
     "Waschen Laundry Legenda Wisata",
+    "Waschen Laundry Transyogi",
   ],
   authors: [{ name: "Waschen Laundry", url: baseUrl }],
   creator: "Waschen Laundry",
@@ -186,14 +195,6 @@ export const metadata: Metadata = {
       "Waschen Laundry: Layanan laundry premium kiloan, satuan, express, free pickup delivery Cibubur, Bekasi, Depok & laundry B2B hotel/rumah sakit.",
     images: ["/logo/logo-waschen.png"],
   },
-  icons: {
-    icon: [
-      { url: "/logo/logo-waschen.png", type: "image/png" },
-      { url: "/logo/logo-waschen.svg", type: "image/svg+xml" },
-    ],
-    shortcut: "/logo/logo-waschen.png",
-    apple: "/logo/logo-waschen.png",
-  },
   manifest: "/manifest.webmanifest",
   verification: {
     google: "google-site-verification-token",
@@ -213,6 +214,7 @@ export default function RootLayout({
         "antialiased",
         poppins.variable,
         geistMono.variable,
+        cormorant.variable,
         "font-sans"
       )}
     >
